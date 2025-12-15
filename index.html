@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oxygen Cylinder Duration Chart</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+      margin-bottom: 0.25rem;
+    }
+    .note {
+      font-size: 0.8rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .card {
+      border: 1px solid #555;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .flex > .card {
+      flex: 1 1 260px;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 6px;
+      margin-bottom: 8px;
+      box-sizing: border-box;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid #444;
+      padding: 4px 6px;
+      text-align: center;
+    }
+    th {
+      background: #f0f0f0;
+    }
+    .print-only {
+      display: none;
+    }
+    .no-print {
+      margin-top: 10px;
+      text-align: center;
+    }
+    .info-box {
+      background: #e7f3ff;
+      border-left: 4px solid #007bff;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 0.85rem;
+    }
+    .multiplier {
+      color: #28a745;
+      font-weight: bold;
+    }
+    @media print {
+      .no-print {
+        display: none;
+      }
+      .print-only {
+        display: block;
+      }
+      body {
+        margin: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Medical Oxygen Cylinder Duration</h1>
+  <h2>M6, M9, D, E, G, H/K Cylinders</h2>
+  <p class="note">
+    Formula: Minutes ≈ ((PSI − 200) × Tank factor) ÷ Flow (L/min) × Device multiplier.
+    Reserve 200 PSI; values are estimates only.
+  </p>
+
+  <!-- Interactive calculator (hidden on print) -->
+  <div class="card no-print">
+    <h2 style="text-align:left;font-size:1.1rem;">Quick Calculator</h2>
+    <div class="flex">
+      <div class="card">
+        <label for="size">Cylinder size</label>
+        <select id="size">
+          <option value="0.22">M6 (B) – factor 0.22</option>
+          <option value="0.31">M9 (C) – factor 0.31</option>
+          <option value="0.16">D – factor 0.16</option>
+          <option value="0.28">E – factor 0.28</option>
+          <option value="2.41">G – factor 2.41</option>
+          <option value="3.14">H/K – factor 3.14</option>
+        </select>
+
+        <label for="pressure">Cylinder pressure (PSI)</label>
+        <input type="number" id="pressure" value="2000" min="200" step="50">
+
+        <label for="flow">Flow rate (L/min)</label>
+        <input type="number" id="flow" value="2" min="0.1" step="0.5">
+
+        <label for="device">Delivery device</label>
+        <select id="device" onchange="updateDeviceInfo()">
+          <option value="1">Continuous flow (no conserving device)</option>
+          <option value="2">Passive conserving device (2:1 ratio)</option>
+          <option value="5">Electronic conserving device (5:1 ratio)</option>
+        </select>
+
+        <div class="info-box" id="deviceInfo">
+          Continuous flow delivers oxygen constantly.
+        </div>
+
+        <button onclick="calcDuration()">Calculate</button>
+
+        <p id="result" style="margin-top:8px;font-weight:bold;"></p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;font-size:1rem;">Tank factors</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Cylinder</th>
+              <th>Common name</th>
+              <th>Factor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>M6</td><td>B</td><td>0.22</td></tr>
+            <tr><td>M9</td><td>C / MC</td><td>0.31</td></tr>
+            <tr><td>D</td><td>–</td><td>0.16</td></tr>
+            <tr><td>E</td><td>–</td><td>0.28</td></tr>
+            <tr><td>G</td><td>–</td><td>2.41</td></tr>
+            <tr><td>H / K</td><td>–</td><td>3.14</td></tr>
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:15px;font-size:1rem;">Conserving devices</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Device type</th>
+              <th>Multiplier</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Continuous</td><td>1:1</td></tr>
+            <tr><td>Passive</td><td>2:1</td></tr>
+            <tr><td>Electronic</td><td>5:1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable reference tables -->
+  <div class="card print-only">
+    <h2 style="text-align:left;font-size:1.1rem;">Duration - Continuous Flow (No Conserving Device)</h2>
+    <p style="font-size:0.8rem;">
+      Assumes 2000 PSI and 200 PSI reserve (effective 1800 PSI).
+    </p>
+
+    <table style="font-size:0.75rem;">
+      <thead>
+        <tr>
+          <th rowspan="2">Flow<br>(L/min)</th>
+          <th colspan="2">M6 (0.22)</th>
+          <th colspan="2">M9 (0.31)</th>
+          <th colspan="2">D (0.16)</th>
+          <th colspan="2">E (0.28)</th>
+        </tr>
+        <tr>
+          <th>Min</th><th>H:MM</th>
+          <th>Min</th><th>H:MM</th>
+          <th>Min</th><th>H:MM</th>
+          <th>Min</th><th>H:MM</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>396</td><td>6:36</td>
+          <td>558</td><td>9:18</td>
+          <td>288</td><td>4:48</td>
+          <td>504</td><td>8:24</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>198</td><td>3:18</td>
+          <td>279</td><td>4:39</td>
+          <td>144</td><td>2:24</td>
+          <td>252</td><td>4:12</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>132</td><td>2:12</td>
+          <td>186</td><td>3:06</td>
+          <td>96</td><td>1:36</td>
+          <td>168</td><td>2:48</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>99</td><td>1:39</td>
+          <td>140</td><td>2:20</td>
+          <td>72</td><td>1:12</td>
+          <td>126</td><td>2:06</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>66</td><td>1:06</td>
+          <td>93</td><td>1:33</td>
+          <td>48</td><td>0:48</td>
+          <td>84</td><td>1:24</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 style="text-align:left;font-size:1.1rem;margin-top:20px;">Duration - Passive Conserving Device (2:1 Ratio)</h2>
+    <p style="font-size:0.8rem;">
+      Duration is approximately 2× continuous flow. Setting shown is device setting, not equivalent continuous flow.
+    </p>
+
+    <table style="font-size:0.75rem;">
+      <thead>
+        <tr>
+          <th rowspan="2">Setting<br>(L/min)</th>
+          <th colspan="2">M6 (0.22)</th>
+          <th colspan="2">M9 (0.31)</th>
+          <th colspan="2">D (0.16)</th>
+          <th colspan="2">E (0.28)</th>
+        </tr>
+        <tr>
+          <th>Min</th><th>H:MM</th>
+          <th>Min</th><th>H:MM</th>
+          <th>Min</th><th>H:MM</th>
+          <th>Min</th><th>H:MM</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>792</td><td>13:12</td>
+          <td>1116</td><td>18:36</td>
+          <td>576</td><td>9:36</td>
+          <td>1008</td><td>16:48</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>396</td><td>6:36</td>
+          <td>558</td><td>9:18</td>
+          <td>288</td><td>4:48</td>
+          <td>504</td><td>8:24</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>264</td><td>4:24</td>
+          <td>372</td><td>6:12</td>
+          <td>192</td><td>3:12</td>
+          <td>336</td><td>5:36</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>198</td><td>3:18</td>
+          <td>279</td><td>4:39</td>
+          <td>144</td><td>2:24</td>
+          <td>252</td><td>4:12</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>132</td><td>2:12</td>
+          <td>186</td><td>3:06</td>
+          <td>96</td><td>1:36</td>
+          <td>168</td><td>2:48</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 style="text-align:left;font-size:1.1rem;margin-top:20px;">Duration - Electronic Conserving Device (5:1 Ratio)</h2>
+    <p style="font-size:0.8rem;">
+      Duration is approximately 5× continuous flow. Setting shown is device setting, not equivalent continuous flow.
+    </p>
+
+    <table style="font-size:0.75rem;">
+      <thead>
+        <tr>
+          <th rowspan="2">Setting<br>(L/min)</th>
+          <th colspan="2">M6 (0.22)</th>
+          <th colspan="2">M9 (0.31)</th>
+          <th colspan="2">D (0.16)</th>
+          <th colspan="2">E (0.28)</th>
+        </tr>
+        <tr>
+          <th>Min</th><th>H:MM</th>
+          <th>Min</th><th>H:MM</th>
+          <th>Min</th><th>H:MM</th>
+          <th>Min</th><th>H:MM</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>1980</td><td>33:00</td>
+          <td>2790</td><td>46:30</td>
+          <td>1440</td><td>24:00</td>
+          <td>2520</td><td>42:00</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>990</td><td>16:30</td>
+          <td>1395</td><td>23:15</td>
+          <td>720</td><td>12:00</td>
+          <td>1260</td><td>21:00</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>660</td><td>11:00</td>
+          <td>930</td><td>15:30</td>
+          <td>480</td><td>8:00</td>
+          <td>840</td><td>14:00</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>495</td><td>8:15</td>
+          <td>698</td><td>11:38</td>
+          <td>360</td><td>6:00</td>
+          <td>630</td><td>10:30</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>330</td><td>5:30</td>
+          <td>465</td><td>7:45</td>
+          <td>240</td><td>4:00</td>
+          <td>420</td><td>7:00</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="no-print">
+    <button onclick="window.print()">Print Chart</button>
+  </div>
+
+  <script>
+    function updateDeviceInfo() {
+      var device = document.getElementById('device').value;
+      var infoBox = document.getElementById('deviceInfo');
+      
+      if (device == '1') {
+        infoBox.innerHTML = 'Continuous flow delivers oxygen constantly.';
+      } else if (device == '2') {
+        infoBox.innerHTML = '<span class="multiplier">Passive conserving device</span> extends duration approximately <strong>2×</strong> by delivering oxygen only during inhalation. 2 L/min setting ≈ 1 L/min continuous flow.';
+      } else if (device == '5') {
+        infoBox.innerHTML = '<span class="multiplier">Electronic conserving device</span> extends duration approximately <strong>5×</strong> through pulse-dose delivery. 5 L/min setting ≈ 1 L/min continuous flow.';
+      }
+    }
+
+    function calcDuration() {
+      var factor = parseFloat(document.getElementById('size').value || '0');
+      var psi = parseFloat(document.getElementById('pressure').value || '0');
+      var flow = parseFloat(document.getElementById('flow').value || '0');
+      var deviceMultiplier = parseFloat(document.getElementById('device').value || '1');
+
+      if (!factor || !psi || !flow || psi <= 200) {
+        document.getElementById('result').textContent = 'Enter valid values (PSI must be > 200).';
+        return;
+      }
+
+      var effectivePsi = psi - 200;
+      var baseMinutes = (effectivePsi * factor) / flow;
+      var minutes = baseMinutes * deviceMultiplier;
+      
+      var hours = Math.floor(minutes / 60);
+      var mins = Math.round(minutes % 60);
+      var hhmm = hours + ':' + (mins < 10 ? '0' + mins : mins);
+
+      var deviceText = '';
+      if (deviceMultiplier == 2) {
+        deviceText = ' with passive conserving device';
+      } else if (deviceMultiplier == 5) {
+        deviceText = ' with electronic conserving device';
+      }
+
+      document.getElementById('result').textContent =
+        'Estimated duration: ' + minutes.toFixed(0) + ' minutes (' + hhmm + ' h:mm)' + deviceText + '.';
+    }
+    
+    // Initialize device info on load
+    updateDeviceInfo();
+  </script>
+
+</body>
+</html>
